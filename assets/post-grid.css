@@ -116,6 +116,11 @@ body.home .paginated_content {
 }
 
 @media (max-width: 640px) {
+  /* The phone header is taller, so the 2.25rem above left the first image under it. */
+  body.home .paginated_content {
+    padding-top: 4.75rem;
+  }
+
   .paginated_content .paginated_page {
     grid-template-columns: minmax(0, 1fr);
   }
