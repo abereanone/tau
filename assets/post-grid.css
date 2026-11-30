@@ -121,7 +121,8 @@ body.home .paginated_content {
   }
 
   .paginated_content .paginated_page article.post .featured-image img {
-    height: 220px;
+    height: auto;
+    aspect-ratio: 2 / 1;
   }
 }
 
