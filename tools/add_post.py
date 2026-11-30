@@ -75,7 +75,6 @@ def card(p):
     return (f'<article class="post">\n    {header}\n    <div class="post-content">\n'
             f'        <h2 class="post-title entry-title"><a href="/{p["slug"]}/">{e(p["title"])}</a></h2>\n'
             f'        <div class="post-meta vcard"><p><span class="updated">{e(p["date"])}</span></p></div>\n'
-            f'        <div class="excerpt entry-summary"><a class="read-more-button" href="/{p["slug"]}/">Read More</a></div>\n'
             f'    </div>\n</article>')
 
 

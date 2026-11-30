@@ -99,10 +99,6 @@ body.home .paginated_content {
   margin: 0;
 }
 
-.paginated_content .paginated_page article.post .read-more-button {
-  font-size: 0.8rem;
-}
-
 /* The windowed pagination the generator writes uses a gap marker. */
 .pagination li.gap span {
   padding: 0 0.45rem;
