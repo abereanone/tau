@@ -45,7 +45,11 @@ img, video, iframe, embed, object {
   }
 }
 @media only screen and (max-width: 767px) {
+  /* Clear the 110px phone header; the home page grid already has its own space */
   .et_fixed_nav #main-content {
+    padding-top: 125px !important;
+  }
+  .home.et_fixed_nav #main-content {
     padding-top: 70px !important;
   }
 }
