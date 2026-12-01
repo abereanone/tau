@@ -35,6 +35,7 @@ Quote cards are not automatic: each imported post is listed in `C:/code/quote-ca
 | Script | What it does |
 |---|---|
 | `tools/add_post.py` | Adds one new post to every listing (home, category, author), search and sitemap. See "Adding a post". |
+| `tools/make_writers_page.py` | Rebuilds `/writers/` (photo, bio, post count per author, taken from the posts' About The Author box) and adds the "Our Writers" link under About Us to any page without it. Re-run after changing an author's photo or bio. |
 | `tools/generate_posts_json.py` | Rewrites `assets/posts.json` from the post folders (any folder with an `index.html`, ignoring `wp-*`, `assets`, `page`, `author`). |
 | `tools/generate_paginated_pages.py` | Rebuilds the home page and `/page/N/` archives from the post cards already in them (so titles, dates and featured images are kept); rewrites card links to root-absolute paths. |
 | `assets/build-pages.ps1` | The PowerShell version of the same pagination rebuild, from metadata read out of every post. Use one or the other. |
