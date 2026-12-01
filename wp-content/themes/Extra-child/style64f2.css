@@ -104,10 +104,66 @@ img, video, iframe, embed, object {
     justify-content: center !important;
   }
 }
-@media only screen and (max-width: 767px) {
-  .tau-search-item {
-    display: none !important;
-  }
+/* Phones and tablets: the search box goes at the top of the ☰ menu */
+#et-mobile-navigation nav > ul {
+  display: flex !important;
+  flex-direction: column;
+}
+#et-mobile-navigation .tau-search-item {
+  order: -1;
+  display: block !important;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+}
+#et-mobile-navigation .tau-search-item form {
+  width: 100%;
+}
+#et-mobile-navigation .tau-search-item input {
+  flex: 1;
+  width: auto !important;
+  font-size: 16px !important;
+  text-transform: none !important;
+  height: 40px !important;
+  padding: 8px 10px !important;
+  color: #333 !important;
+  background: #fff !important;
+  border: 1px solid #4f0f20 !important;
+  border-right: none !important;
+}
+#et-mobile-navigation .tau-search-item button {
+  align-self: stretch;
+  padding: 0 14px !important;
+  height: 40px !important;
+  background: #4f0f20 !important;
+  border: 1px solid #4f0f20 !important;
+}
+/* Quote boxes with a Post this on X link (old Click to Tweet) */
+.tau-ctt {
+  margin: 1.5em 0;
+  padding: 18px 22px;
+  border-left: 4px solid #4f0f20;
+  background: #f6f1f2;
+}
+.tau-ctt p {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  font-size: 1.15em;
+  font-style: italic;
+  line-height: 1.5;
+}
+.tau-ctt a {
+  font-weight: 600;
+  color: #4f0f20 !important;
+}
+/* Series lists at the end of posts */
+ul.tau-series {
+  list-style: disc !important;
+  margin: 0 0 1.5em 1.5em !important;
+  padding: 0 !important;
+}
+ul.tau-series li {
+  list-style: disc !important;
+  margin: 0 0 4px !important;
 }
 /* === TAU Sermons Layout === */
 .tau-sermons {
