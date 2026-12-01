@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from add_post import parse_post, read, write  # noqa: E402
 
 PUB = "https://cuatronelson.substack.com"
+MIN_WORDS = 200  # posts shorter than this are not imported by --list
 AUTHOR = "anelson"
 TEMPLATE = "lessons-from-acts-5"
 ORIGIN = "https://thingsabove.us"
@@ -317,6 +318,8 @@ def main():
     a = ap.parse_args()
     if a.list:
         missing = [s for s in substack_slugs() if not os.path.exists(os.path.join(ROOT, s, "index.html"))]
+        # Only articles: skip photo-only or short posts (Notes never reach the sitemap anyway).
+        missing = [s for s in missing if (get_post(s).get("wordcount") or 0) >= MIN_WORDS]
         for s in reversed(missing):
             print(s)
         return
