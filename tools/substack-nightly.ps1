@@ -1,6 +1,6 @@
 # Nightly (23:00): copy any new post from Allen Nelson's Substack to thingsabove.us, commit and push.
 # Run by the Windows scheduled task "TAU Substack Import". Manual: powershell -File tools\substack-nightly.ps1 [-DryRun]
-# Each new post is also listed in C:\code\quote-cards\tau\needs-quotes.md so a Claude session picks its quote cards.
+# Then C:\code\quote-cards\tau\auto-quotes.py picks each new post's quote cards with `claude -p` and they are pushed too.
 # Skips the night (and says why in the log) if the repo is not clean on main, so it never commits someone else's work.
 param([switch]$DryRun)
 
@@ -68,6 +68,20 @@ git commit -q -m "Add from Allen Nelson's Substack: $($titles -join '; ')" 2>&1 
 git push -q 2>&1 | ForEach-Object { Log "push: $_" }
 if ($LASTEXITCODE -ne 0) { $problems += "push failed (commit is local)" } else { Log "pushed: $($titles -join '; ')" }
 
-if (-not (Test-Path $inbox)) { Set-Content $inbox "# TAU posts that need quote cards`n`nAdded by tools/substack-nightly.ps1 in thingsabove.us. Pick 1-2 quotes per post, get Michael's OK, make the cards, then delete the line.`n" -Encoding utf8 }
-for ($i = 0; $i -lt $new.Count; $i++) { Add-Content $inbox ("- {0:yyyy-MM-dd} {1} ({2})" -f (Get-Date), $new[$i], $titles[$i]) -Encoding utf8 }
+# Quote cards: Claude picks them and they go live with no approval (Michael deletes any he doesn't want).
+# If that fails, the posts go to the inbox for a Claude session instead.
+$qout = @(python C:\code\quote-cards\tau\auto-quotes.py @new 2>&1)
+$qok = $LASTEXITCODE -eq 0
+$qout | ForEach-Object { Log "quotes: $_" }
+if ($qok -and (git status --porcelain)) {
+  git add -A
+  git commit -q -m "Quote cards (picked automatically): $($titles -join '; ')" 2>&1 | ForEach-Object { Log "commit: $_" }
+  git push -q 2>&1 | ForEach-Object { Log "push: $_" }
+  if ($LASTEXITCODE -ne 0) { $problems += "quote cards push failed (commit is local)" } else { Log "pushed quote cards" }
+} elseif (-not $qok) {
+  git reset -q --hard HEAD; git clean -q -fd
+  $problems += "quote cards failed; posts listed in $inbox"
+  if (-not (Test-Path $inbox)) { Set-Content $inbox "# TAU posts that need quote cards`n`nAdded by tools/substack-nightly.ps1 when auto-quotes.py fails. Run python C:\code\quote-cards\tau\auto-quotes.py <slug>, commit, push, then delete the line.`n" -Encoding utf8 }
+  for ($i = 0; $i -lt $new.Count; $i++) { Add-Content $inbox ("- {0:yyyy-MM-dd} {1} ({2})" -f (Get-Date), $new[$i], $titles[$i]) -Encoding utf8 }
+}
 Finish
