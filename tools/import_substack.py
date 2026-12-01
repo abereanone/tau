@@ -261,6 +261,7 @@ def build(slug, dry):
     desc = (post.get("description") or post.get("subtitle") or "").strip() or BeautifulSoup(body, "html.parser").get_text(" ", strip=True)[:200]
 
     s = read(os.path.join(ROOT, TEMPLATE, "index.html"))
+    s = re.sub(r"<!--qc-post-->.*?<!--/qc-post-->\s*", "", s, flags=re.S)  # template's quote cards; static-pages.py adds this post's
     e = htmllib.escape
     sub = lambda pat, rep, flags=0: re.sub(pat, lambda m: rep, s, count=1, flags=flags)
     s = sub(r"<title>.*?</title>", f"<title>{e(title)} | Things Above Us</title>", re.S)
