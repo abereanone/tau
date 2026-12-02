@@ -13,6 +13,7 @@ import re
 
 TEMPLATE = "author/mac/index.html"
 FIRST = ["mac", "anelson"]  # shown first; the rest by number of posts
+EMAILS = {"mac": "michael", "anelson": "allen"}  # @thingsabove.us, written out so bots can't read it
 
 authors = collections.defaultdict(
     lambda: {"n": 0, "img": collections.Counter(), "bio": collections.Counter()}
@@ -55,9 +56,10 @@ for slug in order:
         pic = f'<span class="tau-writer-initials" aria-hidden="true">{initials}</span>'
     bio = f'<p>{d["bio"].most_common(1)[0][0]}</p>' if d["bio"] else ""
     posts = f'{d["n"]} post{"s" if d["n"] != 1 else ""}'
+    email = f'<p>Email: {EMAILS[slug]} (at) thingsabove (dot) us</p>' if slug in EMAILS else ""
     cards.append(
         f'<div class="tau-writer"><a href="/author/{slug}/" class="tau-writer-pic">{pic}</a>'
-        f'<div><h2><a href="/author/{slug}/">{name}</a></h2>{bio}'
+        f'<div><h2><a href="/author/{slug}/">{name}</a></h2>{bio}{email}'
         f'<p class="tau-writer-posts"><a href="/author/{slug}/">{posts}</a></p></div></div>'
     )
 
