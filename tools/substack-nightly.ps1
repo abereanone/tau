@@ -41,6 +41,13 @@ if ($LASTEXITCODE -ne 0) { $new | ForEach-Object { Log "list: $_" }; $problems +
 $new = @($new | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
 if (-not $new.Count) { Log "nothing new"; Finish }
 Log "new: $($new -join ', ')"
+# One TAU article a day (Michael, 2026-12-01): wait if a post is already dated today, and import only
+# the oldest waiting post per night, so a backlog goes up one a night.
+$today = (Get-Date).ToString("MMM d, yyyy", [Globalization.CultureInfo]::InvariantCulture)
+if ((Get-Content (Join-Path $repo "index.html") -Raw) -like "*<span class=""updated"">$today</span>*") {
+  Log "a post is already dated today ($today); $($new -join ', ') waits for tomorrow"; Finish
+}
+if ($new.Count -gt 1) { Log "one a night: $($new[0]) now; $($new[1..($new.Count-1)] -join ', ') later" ; $new = @($new[0]) }
 if ($DryRun) { Log "DRY RUN: would import $($new.Count) post(s)"; Finish }
 
 $titles = @()
