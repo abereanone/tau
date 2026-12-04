@@ -124,6 +124,14 @@ def clean_body(post, slug, upload_dir, dry):
     h1 = soup.find("h1")
     if h1 and h1.get_text(strip=True).lower() == post["title"].strip().lower():
         h1.decompose()
+    # Allen signs off with "Visit our church website at ProvidenceBaptistAR.org" as plain text: link it.
+    for node in soup.find_all(string=re.compile(r"ProvidenceBaptistAR\.org", re.I)):
+        if node.find_parent("a"):
+            continue
+        linked = re.sub(r"(?i)(?:https?://)?(?:www\.)?(ProvidenceBaptistAR\.org)/?",
+                        r'<a href="https://ProvidenceBaptistAR.org">\1</a>',
+                        htmllib.escape(str(node), quote=False))
+        node.replace_with(BeautifulSoup(linked, "html.parser"))
     for a in soup.find_all("a", href=True):
         m = re.match(re.escape(PUB) + r"/p/([^?#/]+)", a["href"])
         if m and os.path.exists(os.path.join(ROOT, m.group(1), "index.html")):
