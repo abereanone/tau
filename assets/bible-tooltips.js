@@ -136,6 +136,19 @@
     });
   }
 
+  // A link under the verse to read it in context in the Bible reader at confess.catechize.ing.
+  function appendReaderLink(tooltip, reference) {
+    const m = normalizeReference(reference).match(/^([1-3]?[a-z]+)\s+(\d+)(?::(\d+))?/);
+    if (!m) return;
+    const link = document.createElement("a");
+    link.href = "https://confess.catechize.ing/bible/" + m[1] + "/" + m[2] + (m[3] ? "#verse-" + m[3] : "");
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Read in the Bible reader ↗";
+    link.style.cssText = "display:block;margin-top:.4em;font-size:.85em;color:inherit;text-decoration:underline";
+    tooltip.appendChild(link);
+  }
+
   function resolveVerseText(reference, data) {
     const normalized = normalizeReference(reference);
     const match = normalized.match(/^([1-3]?[a-z]+)\s+(\d+):(.+)$/);
@@ -204,6 +217,12 @@
   let shownRef = null;
   let lastTouch = 0;
   const touchedRecently = () => Date.now() - lastTouch < 1000;
+  // Leaving a reference waits a moment before closing, so the mouse can cross to the link in the box.
+  let hideTimer = 0;
+  function scheduleHide(element) {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { if (pinnedRef !== element) hideRef(element); }, 250);
+  }
 
   function hideRef(element) {
     element.__bibleTooltipActive = false;
@@ -214,6 +233,7 @@
   }
 
   function showRef(element) {
+    clearTimeout(hideTimer);
     if (shownRef && shownRef !== element) hideRef(shownRef);
     shownRef = element;
     element.__bibleTooltipActive = true;
@@ -229,7 +249,7 @@
     element.setAttribute("aria-expanded", "false");
     element.addEventListener("pointerdown", (event) => { if (event.pointerType !== "mouse") lastTouch = Date.now(); });
     element.addEventListener("mouseenter", () => { if (!pinnedRef && !touchedRecently()) showRef(element); });
-    element.addEventListener("mouseleave", () => { if (pinnedRef !== element) hideRef(element); });
+    element.addEventListener("mouseleave", () => { if (pinnedRef !== element) scheduleHide(element); });
     element.addEventListener("focus", () => { if (!touchedRecently()) showRef(element); });
     element.addEventListener("blur", () => { if (pinnedRef !== element) hideRef(element); });
     element.addEventListener("click", (event) => {
@@ -290,6 +310,9 @@
       const tooltip = document.createElement("div");
       tooltip.className = "bible-tooltip";
       setVerseText(tooltip, resolveVerseText(element.dataset.ref, data));
+      appendReaderLink(tooltip, element.dataset.ref);
+      tooltip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+      tooltip.addEventListener("mouseleave", () => { if (pinnedRef !== element) scheduleHide(element); });
       document.body.appendChild(tooltip);
       element.__bibleTooltip = tooltip;
       positionTooltip(element, tooltip);
