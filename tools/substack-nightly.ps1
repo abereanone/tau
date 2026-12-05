@@ -36,6 +36,24 @@ git pull -q --rebase 2>&1 | ForEach-Object { Log "pull: $_" }
 if ($LASTEXITCODE -ne 0) { git rebase --abort 2>$null; $problems += "git pull failed"; Finish }
 if ([int](git rev-list --count "@{u}..HEAD") -gt 0) { $problems += "unpushed commits in thingsabove.us, skipped"; Finish }
 
+# Posts whose quote cards failed on an earlier night (listed in the inbox): try them again first.
+if (-not $DryRun -and (Test-Path $inbox)) {
+  $old = @(Get-Content $inbox | ForEach-Object { if ($_ -match '^- \S+ (\S+) ') { $Matches[1] } } | Select-Object -Unique)
+  if ($old.Count) {
+    $qout = @(python C:\code\quote-cards\tau\auto-quotes.py @old 2>&1); $qok = $LASTEXITCODE -eq 0
+    $qout | ForEach-Object { Log "inbox quotes: $_" }
+    if ($qok) {
+      if (git status --porcelain) {
+        git add -A
+        git commit -q -m "Quote cards (picked automatically): $($old -join ', ')" 2>&1 | ForEach-Object { Log "commit: $_" }
+        git push -q 2>&1 | ForEach-Object { Log "push: $_" }
+        if ($LASTEXITCODE -ne 0) { $problems += "inbox quote cards push failed (commit is local)"; Finish }
+      }
+      Remove-Item $inbox; Log "inbox cleared: $($old -join ', ')"
+    } else { git reset -q --hard HEAD; git clean -q -fd; $problems += "inbox quote cards failed again" }
+  }
+}
+
 $new = @(python tools/import_substack.py --list 2>&1)
 if ($LASTEXITCODE -ne 0) { $new | ForEach-Object { Log "list: $_" }; $problems += "could not read the Substack"; Finish }
 $new = @($new | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
