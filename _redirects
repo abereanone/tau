@@ -8,6 +8,9 @@
 # Old podcast feed address; apps still poll it
 /feeds/*  https://feeds-bau.pages.dev/:splat  301
 
+# Old Roundtable episode audio (only TAURT067 is uploaded; add others to R2 macaudio audio/taurt/ if asked for)
+/taurt/*  https://audio.michaelcoughlin.net/audio/taurt/:splat  301
+
 # Heavy PNGs converted to WebP by tools/convert_pngs.py
 /wp-content/uploads/3-8-2018-9-07-50-AM.png  /wp-content/uploads/3-8-2018-9-07-50-AM.webp  301
 /wp-content/uploads/4996667464-e1555004001294-300x220.png  /wp-content/uploads/4996667464-e1555004001294-300x220.webp  301
