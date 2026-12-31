@@ -57716,6 +57716,14 @@
    "/donate/"
   ]
  },
+ "venmo-abereanone": {
+  "url": "https://venmo.com/u/abereanone",
+  "text": "Donate via Venmo",
+  "where": "Donate",
+  "pages": [
+   "/donate/"
+  ]
+ },
  "zeffy-23kntt": {
   "url": "https://www.zeffy.com/en-US/donation-form/2f6bd789-aeeb-4ab7-83e3-4ca5a5345599",
   "text": "Donate via Zeffy",
